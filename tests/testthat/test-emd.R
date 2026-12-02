@@ -225,3 +225,27 @@ test_that("no projection warning when the CRS is unknown", {
   stk <- c(r, r); names(stk) <- c("a", "b")
   expect_no_warning(emd(stk))
 })
+
+test_that("threshold accepts a units length when gc = TRUE", {
+  skip_if_not_installed("geosphere")
+  stk <- lonlat_pair()
+  ## the patches are ~11.1 km apart, so a 5 km threshold binds
+  d_num   <- as.numeric(emd(stk, gc = TRUE, threshold = 5000))
+  d_km    <- as.numeric(emd(stk, gc = TRUE,
+                            threshold = units::set_units(5, "km")))
+  d_mi    <- as.numeric(emd(stk, gc = TRUE,
+                            threshold = units::set_units(5000 / 1609.344, "mi")))
+  expect_equal(d_km, d_num)
+  expect_equal(d_mi, d_num)
+  expect_lt(d_num, as.numeric(emd(stk, gc = TRUE)))
+})
+
+test_that("threshold rejects non-length units and units without gc", {
+  skip_if_not_installed("geosphere")
+  stk <- lonlat_pair()
+  expect_error(emd(stk, gc = TRUE, threshold = units::set_units(5, "s")),
+               class = "move2utils_emd_threshold_bad_units")
+  expect_error(suppressWarnings(
+    emd(stk, threshold = units::set_units(5, "km"))),
+    class = "move2utils_emd_threshold_units_without_gc")
+})

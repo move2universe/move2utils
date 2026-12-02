@@ -64,6 +64,10 @@
 #'   degrees). Matches the `gc` argument of the legacy `move::emd()`.
 #' @param threshold Optional numeric in the same units as the cost
 #'   matrix (map units when `gc = FALSE`, metres when `gc = TRUE`).
+#'   With `gc = TRUE` it may also be a length (`units` object, e.g.
+#'   `units::set_units(5, "km")`), which is converted to metres; with
+#'   `gc = FALSE` a `units` value is an error, because the grid's map
+#'   units are not checked.
 #'   When set, the cost matrix is clipped at `threshold`: any pair of
 #'   cells separated by more than `threshold` contributes no more than
 #'   `threshold` to the transport cost. This reproduces the EMD-hat
@@ -135,6 +139,21 @@ emd <- function(x,
             mask_quantile > 0, mask_quantile <= 1)
   stopifnot(is.numeric(reg), reg > 0)
   stopifnot(is.logical(gc), length(gc) == 1L, !is.na(gc))
+  if (inherits(threshold, "units")) {
+    if (!gc) {
+      rlang::abort(paste0(
+        "A `units` `threshold` is only supported with `gc = TRUE` ",
+        "(cost in metres). With `gc = FALSE` give `threshold` as a plain ",
+        "number in the grid's map units."),
+        class = "move2utils_emd_threshold_units_without_gc")
+    }
+    threshold <- tryCatch(
+      as.numeric(units::set_units(threshold, "m", mode = "standard")),
+      error = function(e) rlang::abort(paste0(
+        "`threshold` has units [", units::deparse_unit(threshold),
+        "], which cannot be converted to metres."),
+        class = "move2utils_emd_threshold_bad_units"))
+  }
   if (!is.null(threshold)) {
     stopifnot(is.numeric(threshold), length(threshold) == 1L,
               is.finite(threshold), threshold > 0)

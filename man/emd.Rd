@@ -53,6 +53,10 @@ degrees). Matches the \code{gc} argument of the legacy \code{move::emd()}.}
 
 \item{threshold}{Optional numeric in the same units as the cost
 matrix (map units when \code{gc = FALSE}, metres when \code{gc = TRUE}).
+With \code{gc = TRUE} it may also be a length (\code{units} object, e.g.
+\code{units::set_units(5, "km")}), which is converted to metres; with
+\code{gc = FALSE} a \code{units} value is an error, because the grid's map
+units are not checked.
 When set, the cost matrix is clipped at \code{threshold}: any pair of
 cells separated by more than \code{threshold} contributes no more than
 \code{threshold} to the transport cost. This reproduces the EMD-hat
