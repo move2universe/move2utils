@@ -45,9 +45,11 @@ vector between iterations). Default \code{1e-9}.}
 between cell centroids; if \code{TRUE} great-circle distances via
 Haversine are used instead (requires the \code{geosphere} package).
 \code{gc = TRUE} is intended for utilisation distributions on
-unprojected (longitude/latitude) grids; \code{emd()} warns when input
-is on a longlat CRS and \code{gc = FALSE}. Matches the \code{gc} argument
-of the legacy \code{move::emd()}.}
+unprojected (longitude/latitude) grids. \code{emd()} warns when the
+choice does not match the grid: input on a longlat CRS with
+\code{gc = FALSE} (the result would be in degrees), or input on a
+projected CRS with \code{gc = TRUE} (map coordinates would be read as
+degrees). Matches the \code{gc} argument of the legacy \code{move::emd()}.}
 
 \item{threshold}{Optional numeric in the same units as the cost
 matrix (map units when \code{gc = FALSE}, metres when \code{gc = TRUE}).

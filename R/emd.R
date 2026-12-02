@@ -57,9 +57,11 @@
 #'   between cell centroids; if `TRUE` great-circle distances via
 #'   Haversine are used instead (requires the `geosphere` package).
 #'   `gc = TRUE` is intended for utilisation distributions on
-#'   unprojected (longitude/latitude) grids; `emd()` warns when input
-#'   is on a longlat CRS and `gc = FALSE`. Matches the `gc` argument
-#'   of the legacy `move::emd()`.
+#'   unprojected (longitude/latitude) grids. `emd()` warns when the
+#'   choice does not match the grid: input on a longlat CRS with
+#'   `gc = FALSE` (the result would be in degrees), or input on a
+#'   projected CRS with `gc = TRUE` (map coordinates would be read as
+#'   degrees). Matches the `gc` argument of the legacy `move::emd()`.
 #' @param threshold Optional numeric in the same units as the cost
 #'   matrix (map units when `gc = FALSE`, metres when `gc = TRUE`).
 #'   When set, the cost matrix is clipped at `threshold`: any pair of
@@ -145,8 +147,19 @@ emd <- function(x,
                  class = "move2utils_emd_too_few_uds")
   }
 
-  ## projection sanity check
-  is_lonlat <- isTRUE(try(terra::is.lonlat(uds[[1]]), silent = TRUE))
+  ## projection sanity check: the ground metric must match the grid's CRS
+  has_crs   <- nzchar(terra::crs(uds[[1]]))
+  is_lonlat <- has_crs &&
+    isTRUE(try(terra::is.lonlat(uds[[1]]), silent = TRUE))
+  if (gc && has_crs && !is_lonlat) {
+    rlang::warn(paste0(
+      "`gc = TRUE` but the input UDs are on a projected grid. Great-circle ",
+      "distances treat the cell coordinates as longitude/latitude in ",
+      "degrees, so on projected coordinates the result is meaningless (or ",
+      "fails when coordinates exceed the lon/lat range). Use `gc = FALSE` ",
+      "for projected UDs; the result is then in the grid's map units."),
+      class = "move2utils_emd_projected_with_gc")
+  }
   if (is_lonlat && !gc) {
     rlang::warn(paste0(
       "Input UDs appear to be on a longitude/latitude grid but ",

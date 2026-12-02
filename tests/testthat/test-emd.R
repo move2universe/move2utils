@@ -166,3 +166,62 @@ test_that("gc=TRUE produces a non-negative dist", {
   expect_true(is.finite(d))
   expect_gte(d, 0)
 })
+
+## A lon/lat UD pair at 60 N: one patch of mass, and the same patch
+## shifted 0.2 deg east (about 11.1 km at that latitude).
+lonlat_pair <- function() {
+  mk <- function(col) {
+    v <- rep(0, 100)
+    v[(4:6 - 1) * 10 + col] <- 1           # rows 4-6 of one column
+    r <- terra::rast(nrows = 10, ncols = 10, xmin = 10, xmax = 11,
+                     ymin = 59.5, ymax = 60.5, vals = v, crs = "EPSG:4326")
+    r / sum(terra::values(r))
+  }
+  stk <- c(mk(3), mk(5)); names(stk) <- c("a", "b")
+  stk
+}
+
+test_that("Euclidean emd on a lon/lat grid warns and is in degrees", {
+  skip_if_not_installed("geosphere")
+  stk <- lonlat_pair()
+  expect_warning(d_deg <- as.numeric(emd(stk, mask_quantile = 1, reg = 0.01)),
+                 class = "move2utils_emd_lonlat_without_gc")
+  d_m <- as.numeric(emd(stk, gc = TRUE, mask_quantile = 1, reg = 0.01))
+  ## gc = TRUE gives metres: ~0.2 deg * 111.2 km * cos(60 deg) = ~11.1 km
+  expect_equal(d_m, 0.2 * 111195 * cos(60 * pi / 180), tolerance = 0.05)
+  ## gc = FALSE gives degrees: the 0.2 deg shift, not a distance on Earth
+  expect_equal(d_deg, 0.2, tolerance = 0.05)
+})
+
+test_that("method = 'exact' on a lon/lat grid also warns", {
+  skip_if_not_installed("emdist")
+  expect_warning(emd(lonlat_pair(), method = "exact"),
+                 class = "move2utils_emd_lonlat_without_gc")
+})
+
+test_that("gc = TRUE on a projected grid warns", {
+  skip_if_not_installed("geosphere")
+  ## the same two patches on a km-unit AEQD grid: coordinates are small
+  ## enough to pass as degrees, so without the warning the result would
+  ## be silently wrong by a factor of ~1e5
+  mk <- function(col) {
+    v <- rep(0, 100)
+    v[(4:6 - 1) * 10 + col] <- 1
+    r <- terra::rast(nrows = 10, ncols = 10, xmin = -5, xmax = 5,
+                     ymin = -5, ymax = 5, vals = v,
+                     crs = "+proj=aeqd +lat_0=60 +lon_0=10 +units=km")
+    r / sum(terra::values(r))
+  }
+  stk <- c(mk(3), mk(5)); names(stk) <- c("a", "b")
+  expect_warning(emd(stk, gc = TRUE),
+                 class = "move2utils_emd_projected_with_gc")
+  expect_no_warning(d <- as.numeric(emd(stk, mask_quantile = 1, reg = 0.01)))
+  expect_equal(d, 2, tolerance = 0.05)   # 2 km shift, in km (Sinkhorn bias ~2 %)
+})
+
+test_that("no projection warning when the CRS is unknown", {
+  r <- terra::rast(nrows = 10, ncols = 10, xmin = 0, xmax = 10,
+                   ymin = 0, ymax = 10, vals = runif(100), crs = "")
+  stk <- c(r, r); names(stk) <- c("a", "b")
+  expect_no_warning(emd(stk))
+})
