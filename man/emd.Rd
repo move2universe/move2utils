@@ -6,13 +6,14 @@
 \usage{
 emd(
   x,
+  gc = FALSE,
+  threshold = NULL,
+  ...,
   method = c("sinkhorn", "exact"),
   mask_quantile = 0.999,
   reg = 0.05,
   max_iter = 500L,
-  tol = 1e-09,
-  gc = FALSE,
-  threshold = NULL
+  tol = 1e-09
 )
 }
 \arguments{
@@ -20,26 +21,6 @@ emd(
 or a named list of single-layer \code{SpatRaster}s with identical
 geometry. Each layer must sum to approximately 1 (enforced by
 renormalisation).}
-
-\item{method}{One of \code{"sinkhorn"} (default) or \code{"exact"}. Exact
-mode requires the \code{emdist} package (Suggests).}
-
-\item{mask_quantile}{Numeric in \verb{(0, 1]}. Cells outside this
-volume contour are dropped before transport. Default \code{0.999};
-set to \code{1} to disable masking.}
-
-\item{reg}{Positive numeric. Sinkhorn entropic regularisation
-(applied to distance scaled to \verb{[0, 1]}). Default \code{0.05}, which
-in practice converges in tens of iterations on typical UDs and
-stays within \eqn{\sim}{~}0.1 \% of exact. Values below \code{0.01}
-approach exact but need many more iterations and risk numerical
-underflow; values above \code{0.1} are looser approximations but
-extremely fast.}
-
-\item{max_iter}{Integer. Sinkhorn iteration cap. Default 500.}
-
-\item{tol}{Convergence tolerance (max absolute change in the scaling
-vector between iterations). Default \code{1e-9}.}
 
 \item{gc}{Logical. If \code{FALSE} (default) Euclidean distances are used
 between cell centroids; if \code{TRUE} great-circle distances via
@@ -64,6 +45,30 @@ variant (Pele & Werman 2009) that \code{move::emd()} exposes through
 the same argument name. Default \code{NULL} (no cutoff). For most
 users \code{mask_quantile} is the preferred speed lever; \code{threshold}
 is provided for parity with the \code{move::emd()} interface.}
+
+\item{...}{Must be empty. The arguments after \code{...} (the solver and
+its tuning) must be named in full; a misspelled or unknown
+argument is an error.}
+
+\item{method}{One of \code{"sinkhorn"} (default) or \code{"exact"}. Exact
+mode requires the \code{emdist} package (Suggests).}
+
+\item{mask_quantile}{Numeric in \verb{(0, 1]}. Cells outside this
+volume contour are dropped before transport. Default \code{0.999};
+set to \code{1} to disable masking.}
+
+\item{reg}{Positive numeric. Sinkhorn entropic regularisation
+(applied to distance scaled to \verb{[0, 1]}). Default \code{0.05}, which
+in practice converges in tens of iterations on typical UDs and
+stays within \eqn{\sim}{~}0.1 \% of exact. Values below \code{0.01}
+approach exact but need many more iterations and risk numerical
+underflow; values above \code{0.1} are looser approximations but
+extremely fast.}
+
+\item{max_iter}{Integer. Sinkhorn iteration cap. Default 500.}
+
+\item{tol}{Convergence tolerance (max absolute change in the scaling
+vector between iterations). Default \code{1e-9}.}
 }
 \value{
 A \code{stats::dist} object of pairwise distances between UDs,

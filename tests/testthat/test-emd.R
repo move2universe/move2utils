@@ -249,3 +249,16 @@ test_that("threshold rejects non-length units and units without gc", {
     emd(stk, threshold = units::set_units(5, "km"))),
     class = "move2utils_emd_threshold_units_without_gc")
 })
+
+test_that("tuning arguments must be named, and typos error", {
+  set.seed(4)
+  stk <- c(make_ud(runif(100)), make_ud(runif(100)))
+  names(stk) <- c("a", "b")
+  ## a misspelled argument must not be silently ignored
+  expect_error(emd(stk, treshold = 1), class = "rlib_error_dots_nonempty")
+  ## positional tuning arguments are no longer accepted
+  expect_error(emd(stk, FALSE, NULL, "exact"),
+               class = "rlib_error_dots_nonempty")
+  ## named tuning arguments still work
+  expect_equal(as.numeric(emd(stk, reg = 0.05)), as.numeric(emd(stk)))
+})

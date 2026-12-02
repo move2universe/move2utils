@@ -38,6 +38,9 @@
 #'   or a named list of single-layer `SpatRaster`s with identical
 #'   geometry. Each layer must sum to approximately 1 (enforced by
 #'   renormalisation).
+#' @param ... Must be empty. The arguments after `...` (the solver and
+#'   its tuning) must be named in full; a misspelled or unknown
+#'   argument is an error.
 #' @param method One of `"sinkhorn"` (default) or `"exact"`. Exact
 #'   mode requires the `emdist` package (Suggests).
 #' @param mask_quantile Numeric in `(0, 1]`. Cells outside this
@@ -127,13 +130,15 @@
 #'
 #' @export
 emd <- function(x,
-                    method        = c("sinkhorn", "exact"),
-                    mask_quantile = 0.999,
-                    reg           = 0.05,
-                    max_iter      = 500L,
-                    tol           = 1e-9,
-                    gc            = FALSE,
-                    threshold     = NULL) {
+                gc            = FALSE,
+                threshold     = NULL,
+                ...,
+                method        = c("sinkhorn", "exact"),
+                mask_quantile = 0.999,
+                reg           = 0.05,
+                max_iter      = 500L,
+                tol           = 1e-9) {
+  rlang::check_dots_empty()
   method <- match.arg(method)
   stopifnot(is.numeric(mask_quantile), length(mask_quantile) == 1,
             mask_quantile > 0, mask_quantile <= 1)

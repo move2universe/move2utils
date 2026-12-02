@@ -1,3 +1,12 @@
+# move2utils (development version)
+
+**`emd()`: substantive arguments first, tuning arguments after `...`
+(breaking).** The signature is now `emd(x, gc, threshold, ..., method,
+mask_quantile, reg, max_iter, tol)`. The solver and its tuning must be
+named in full; a call passing them by position, such as
+`emd(stk, "exact")`, now errors, and so does a misspelled argument such as
+`treshold = 5000`, which an unused `...` would otherwise swallow (#3).
+
 # move2utils 0.4.6 — UD grids that are always large enough
 
 Applies to `mt_dbbmm_ud()` and `mt_dbgb_ud()` alike.
